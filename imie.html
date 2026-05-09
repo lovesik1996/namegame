@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Odgadnij Imię – Gra Rodzinna</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #0b1020;
+        font-family: Arial, sans-serif;
+        color: white;
+        text-align: center;
+    }
+
+    h1 {
+        margin-top: 20px;
+        font-size: 36px;
+        letter-spacing: 2px;
+    }
+
+    input {
+        padding: 10px;
+        font-size: 22px;
+        border-radius: 8px;
+        border: none;
+        margin: 5px;
+        text-transform: uppercase;
+    }
+
+    button {
+        padding: 12px 30px;
+        font-size: 20px;
+        border: none;
+        border-radius: 999px;
+        background: #4a6cf7;
+        color: white;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    #word {
+        margin-top: 40px;
+        font-size: 52px;
+        letter-spacing: 14px;
+        font-weight: bold;
+    }
+
+    #turn {
+        margin-top: 20px;
+        font-size: 26px;
+    }
+
+    #scores {
+        margin-top: 20px;
+        font-size: 22px;
+    }
+
+    #msg {
+        margin-top: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        height: 40px;
+    }
+
+    #winner {
+        display: none;
+        margin-top: 50px;
+        font-size: 60px;
+        font-weight: bold;
+        color: #4a6cf7;
+        text-shadow: 0 0 25px white;
+    }
+
+    .fade {
+        animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+</style>
+</head>
+<body>
+
+<h1>Odgadnij Imię – Gra Rodzinna</h1>
+
+<div id="setup">
+    <h2>Ilu graczy?</h2>
+    <input id="playerCount" type="number" min="1" max="10" placeholder="np. 4">
+
+    <div id="playerNames"></div>
+
+    <button onclick="startNames()">Dalej</button>
+</div>
+
+<div id="game" style="display:none;">
+    <div id="word"></div>
+    <div id="turn"></div>
+
+    <h3>Wpisz literę:</h3>
+    <input id="guess" maxlength="1" oninput="filterLetter(this)">
+    <button onclick="makeGuess()">Zgaduję!</button>
+
+    <div id="msg"></div>
+    <div id="scores"></div>
+</div>
+
+<div id="winner">🎉 BRAWO! IMIĘ TO: TYMOTEUSZ 🎉</div>
+
+<script>
+const secret = "TYMOTEUSZ".split("");
+let revealed = Array(secret.length).fill("_");
+
+let players = [];
+let scores = [];
+let currentPlayer = 0;
+
+function filterLetter(input) {
+    input.value = input.value.replace(/[^A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]/g, "").toUpperCase();
+}
+
+function startNames() {
+    const count = parseInt(document.getElementById("playerCount").value);
+
+    if (!count || count < 1) {
+        alert("Podaj liczbę graczy!");
+        return;
+    }
+
+    const container = document.getElementById("playerNames");
+    container.innerHTML = "<h3>Podaj imiona graczy:</h3>";
+
+    for (let i = 0; i < count; i++) {
+        container.innerHTML += `<input id="p${i}" placeholder="Gracz ${i+1}"><br>`;
+    }
+
+    container.innerHTML += `<button onclick="startGame()">Start gry</button>`;
+}
+
+function startGame() {
+    const count = parseInt(document.getElementById("playerCount").value);
+
+    players = [];
+    scores = [];
+
+    for (let i = 0; i < count; i++) {
+        const name = document.getElementById("p"+i).value.trim();
+        if (!name) {
+            alert("Wpisz wszystkie imiona!");
+            return;
+        }
+        players.push(name);
+        scores.push(0);
+    }
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("game").style.display = "block";
+
+    updateScreen();
+}
+
+function updateScreen() {
+    document.getElementById("word").textContent = revealed.join(" ");
+    document.getElementById("turn").textContent = "Tura gracza: " + players[currentPlayer];
+
+    let scoreText = "<b>Punkty:</b><br>";
+    for (let i = 0; i < players.length; i++) {
+        scoreText += players[i] + ": " + scores[i] + "<br>";
+    }
+    document.getElementById("scores").innerHTML = scoreText;
+}
+
+function makeGuess() {
+    const letter = document.getElementById("guess").value.toUpperCase();
+    document.getElementById("guess").value = "";
+    document.getElementById("msg").textContent = "";
+
+    if (!letter) {
+        alert("Wpisz literę!");
+        return;
+    }
+
+    let hit = false;
+
+    for (let i = 0; i < secret.length; i++) {
+        if (secret[i] === letter && revealed[i] === "_") {
+            revealed[i] = letter;
+            scores[currentPlayer]++;
+            hit = true;
+        }
+    }
+
+    if (hit) {
+        document.getElementById("msg").textContent = "🎯 Trafiona!";
+        document.getElementById("msg").classList.add("fade");
+    } else {
+        document.getElementById("msg").textContent = "❌ Pudło!";
+        currentPlayer = (currentPlayer + 1) % players.length;
+    }
+
+    updateScreen();
+
+    if (revealed.join("") === secret.join("")) {
+        document.getElementById("winner").style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>
